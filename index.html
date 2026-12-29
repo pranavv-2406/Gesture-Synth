@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gesture Synth</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+</head>
+
+<body>
+
+<header>
+    <h1>GESTURE SYNTH</h1>
+    <span>GESTURE CONTROLLED MUSIC STUDIO</span>
+
+    <div class="developer-credit">
+        <p>Developed by <strong>Pranav S. Viswanadham</strong></p>
+
+        <div class="developer-links">
+            <a href="mailto:Pranav.SViswanadham@gmail.com">
+                ✉ Pranav.SViswanadham@gmail.com
+            </a>
+
+            <span class="credit-separator">•</span>
+
+            <a href="https://www.instagram.com/pranav.s.viswa/" target="_blank" rel="noopener noreferrer">
+                ◎ @pranav.s.viswa
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+
+    <nav>
+        <button id="instrumentTab" class="active">Instrument</button>
+        <button id="lyricsTab">Lyrics</button>
+        <button id="recordingTab">Recording</button>
+    </nav>
+
+    <section class="workspace">
+
+        <div class="camera">
+
+            <h2>HAND TRACKING</h2>
+
+            <p id="status">Camera off</p>
+
+            <button id="start">Start Camera</button>
+            <button id="stop">Stop Camera</button>
+
+            <canvas id="view" width="960" height="540"></canvas>
+
+        </div>
+
+        <div class="controls right-panel">
+
+            <section id="instrumentPanel" class="panel-content">
+
+                <h2>INSTRUMENT</h2>
+
+                <p>Current instrument:</p>
+
+                <select id="instrument">
+
+                    <optgroup label="ORCHESTRA">
+                        <option value="piano">Grand Piano</option>
+                        <option value="bright piano">Bright Piano</option>
+                        <option value="violin">Violin</option>
+                        <option value="viola">Viola</option>
+                        <option value="cello">Cello</option>
+                        <option value="double bass">Double Bass</option>
+                        <option value="tremolo strings">Tremolo Strings</option>
+                        <option value="pizzicato strings">Pizzicato Strings</option>
+                        <option value="harp">Orchestral Harp</option>
+                        <option value="timpani">Timpani</option>
+                    </optgroup>
+
+                    <optgroup label="CONCERT BAND">
+                        <option value="piccolo">Piccolo</option>
+                        <option value="flute">Flute</option>
+                        <option value="recorder">Recorder</option>
+                        <option value="oboe">Oboe</option>
+                        <option value="english horn">English Horn</option>
+                        <option value="clarinet">Clarinet</option>
+                        <option value="bassoon">Bassoon</option>
+                        <option value="french horn">French Horn</option>
+                        <option value="trumpet">Trumpet</option>
+                        <option value="muted trumpet">Muted Trumpet</option>
+                        <option value="trombone">Trombone</option>
+                        <option value="tuba">Tuba</option>
+                    </optgroup>
+
+                    <optgroup label="TRADITIONAL BAND">
+                        <option value="acoustic guitar">Acoustic Guitar</option>
+                        <option value="electric guitar">Electric Guitar</option>
+                        <option value="clean guitar">Clean Electric Guitar</option>
+                        <option value="muted guitar">Muted Guitar</option>
+                        <option value="overdriven guitar">Overdriven Guitar</option>
+                        <option value="distortion guitar">Distortion Guitar</option>
+                        <option value="electric bass">Electric Bass</option>
+                        <option value="finger bass">Fingered Bass</option>
+                        <option value="slap bass">Slap Bass</option>
+                        <option value="alto saxophone">Alto Saxophone</option>
+                        <option value="tenor saxophone">Tenor Saxophone</option>
+                        <option value="soprano saxophone">Soprano Saxophone</option>
+                        <option value="baritone saxophone">Baritone Saxophone</option>
+                    </optgroup>
+
+                    <optgroup label="INDIAN INSTRUMENTS">
+                        <option value="sitar">Sitar</option>
+                    </optgroup>
+
+                    <optgroup label="KEYBOARD">
+                        <option value="electric piano">Electric Piano</option>
+                        <option value="harpsichord">Harpsichord</option>
+                        <option value="clavinet">Clavinet</option>
+                        <option value="organ">Electronic Organ</option>
+                        <option value="church organ">Church Organ</option>
+                        <option value="reed organ">Reed Organ</option>
+                    </optgroup>
+
+                    <optgroup label="ELECTRONIC">
+                        <option value="synth">Synth Lead</option>
+                        <option value="synth lead">Square Synth Lead</option>
+                        <option value="saw lead">Saw Synth Lead</option>
+                        <option value="synth pad">Synth Pad</option>
+                        <option value="warm pad">Warm Synth Pad</option>
+                        <option value="synth bass">Synth Bass</option>
+                    </optgroup>
+
+                    <optgroup label="WORLD INSTRUMENTS">
+                        <option value="banjo">Banjo</option>
+                        <option value="shamisen">Shamisen</option>
+                        <option value="koto">Koto</option>
+                        <option value="kalimba">Kalimba</option>
+                        <option value="bagpipe">Bagpipes</option>
+                        <option value="steel drums">Steel Drums</option>
+                        <option value="pan flute">Pan Flute</option>
+                        <option value="shakuhachi">Shakuhachi</option>
+                        <option value="ocarina">Ocarina</option>
+                    </optgroup>
+
+                </select>
+
+                <h2>TRACKING</h2>
+                <p id="tracking">Waiting for camera</p>
+
+                <h2>STATUS</h2>
+                <p id="systemStatus">System ready</p>
+
+                <div class="metronome">
+
+                    <h2>METRONOME</h2>
+
+                    <div class="metronome-display">
+                        <span id="bpmDisplay">120 BPM</span>
+                        <span id="beatIndicator">●</span>
+                    </div>
+
+                    <input type="range" id="bpmSlider" min="40" max="240" value="120">
+
+                    <div class="bpm-labels">
+                        <span>40 BPM</span>
+                        <span>240 BPM</span>
+                    </div>
+
+                    <button id="metronomeToggle">Start Metronome</button>
+
+                    <p id="metronomeStatus">Metronome stopped</p>
+
+                </div>
+
+            </section>
+
+            <section id="lyricsPanel" class="panel-content" hidden>
+
+                <div id="lyricsSearchView">
+
+                    <h2>LYRICS LIBRARY</h2>
+
+                    <p>Search for your favorite songs.</p>
+
+                    <div class="lyrics-search">
+
+                        <input type="text" id="lyricsSearchInput" placeholder="Search songs or artists...">
+
+                        <button id="lyricsSearchButton">Search</button>
+
+                    </div>
+
+                    <p id="lyricsMessage">Search for a song to get started.</p>
+
+                    <div id="lyricsResults"></div>
+
+                </div>
+
+                <div id="lyricsDisplayView" hidden>
+
+                    <button id="lyricsBackButton">← Back to Search</button>
+
+                    <h2 id="lyricsSongTitle"></h2>
+
+                    <p id="lyricsSongArtist"></p>
+
+                    <div id="lyricsText"></div>
+
+                </div>
+
+            </section>
+
+            <section id="recordingPanel" class="panel-content recording-panel" hidden>
+
+                <div class="recording-header">
+                    <h2>RECORDING STUDIO</h2>
+                    <p>Capture your music, instruments, gestures, and metronome.</p>
+                </div>
+
+                <div id="recordingStatusBox" class="recording-status-box">
+
+                    <span class="recording-indicator"></span>
+
+                    <p id="recordingStatus">Ready to record</p>
+
+                </div>
+
+                <div class="recording-controls">
+
+                    <button id="recordStart">● Start Recording</button>
+                    <button id="recordPause" disabled>Pause</button>
+                    <button id="recordResume" disabled>Resume</button>
+                    <button id="recordStop" disabled>Stop & Save</button>
+
+                </div>
+
+                <div class="recording-file-box">
+
+                    <h2>SAVED RECORDING</h2>
+
+                    <p id="recordingFile">No recording saved yet.</p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="main.js"></script>
+
+</body>
+</html>

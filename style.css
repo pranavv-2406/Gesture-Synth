@@ -1,0 +1,622 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    background: #0b0d12;
+    color: #f1f1f5;
+    font-family: "Segoe UI", sans-serif;
+}
+
+header {
+    margin-bottom: 35px;
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 5px;
+    margin-bottom: 5px;
+}
+
+header span {
+    color: #777e91;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+/* Developer Credit */
+
+.developer-credit {
+    margin-top: 15px;
+}
+
+.developer-credit p {
+    margin: 0 0 7px;
+    color: #929bb0;
+    font-size: 12px;
+}
+
+.developer-credit strong {
+    color: #b6aedf;
+    font-weight: 600;
+}
+
+.developer-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.developer-links a {
+    color: #777e91;
+    font-size: 11px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.developer-links a:hover {
+    color: #a99aff;
+    text-decoration: underline;
+}
+
+.credit-separator {
+    color: #454b60;
+    font-size: 11px;
+}
+
+/* Navigation */
+
+nav {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+nav button {
+    background: #1b2030;
+    color: #929bb0;
+    border: 1px solid #30374a;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+nav button:hover {
+    background: #343e59;
+    color: white;
+}
+
+nav button.active {
+    background: #6555e8;
+    color: white;
+    border-color: #6555e8;
+}
+
+/* General buttons */
+
+button {
+    background: #1b2030;
+    color: white;
+    border: 1px solid #30374a;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background: #343e59;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Main workspace */
+
+.workspace {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.workspace[hidden],
+.recording-panel[hidden] {
+    display: none !important;
+}
+
+.camera,
+.controls {
+    background: #141823;
+    border: 1px solid #252c3d;
+    border-radius: 14px;
+    padding: 25px;
+    min-width: 0;
+}
+
+h2 {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: #aab3c8;
+}
+
+.camera canvas {
+    width: 100%;
+    margin-top: 20px;
+    background: #090b10;
+    border-radius: 10px;
+}
+
+.controls p {
+    color: #929bb0;
+    margin-bottom: 25px;
+}
+
+#start {
+    background: #6555e8;
+    border: none;
+}
+
+#start:hover {
+    background: #7869ff;
+}
+
+/* Instrument selector */
+
+#instrument {
+    width: 100%;
+    padding: 12px;
+    margin: 0 0 25px;
+    background: #1b2030;
+    color: white;
+    border: 1px solid #30374a;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Metronome */
+
+.metronome {
+    margin-top: 35px;
+    padding: 20px;
+    background: #0e121c;
+    border: 1px solid #252c3d;
+    border-radius: 12px;
+}
+
+.metronome h2 {
+    margin-top: 0;
+}
+
+.metronome-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+#bpmDisplay {
+    font-size: 25px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+#beatIndicator {
+    font-size: 25px;
+    color: #454b60;
+    transition: color 0.08s, transform 0.08s;
+}
+
+#beatIndicator.active {
+    color: #7869ff;
+    transform: scale(1.5);
+}
+
+#bpmSlider {
+    width: 100%;
+    accent-color: #6555e8;
+    cursor: pointer;
+}
+
+.bpm-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #777e91;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+#metronomeToggle {
+    width: 100%;
+    margin-top: 20px;
+    background: #6555e8;
+    border: none;
+}
+
+#metronomeToggle:hover {
+    background: #7869ff;
+}
+
+#metronomeStatus {
+    font-size: 12px;
+    text-align: center;
+    margin: 15px 0 0;
+}
+
+/* Recording Studio */
+
+.recording-panel {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    max-width: 100%;
+}
+
+.recording-header {
+    margin-bottom: 30px;
+}
+
+.recording-header h2 {
+    font-size: 18px;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.recording-header p {
+    color: #929bb0;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Recording status */
+
+.recording-status-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0e121c;
+    border: 1px solid #252c3d;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 25px;
+}
+
+.recording-indicator {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #454b60;
+    flex-shrink: 0;
+}
+
+.recording-status-box p {
+    margin: 0;
+    color: #929bb0;
+    font-size: 13px;
+}
+
+.recording-status-box.recording .recording-indicator {
+    background: #ff4d65;
+    box-shadow: 0 0 12px #ff4d6580;
+    animation: recordingPulse 1.2s infinite;
+}
+
+.recording-status-box.paused .recording-indicator {
+    background: #e5ae4c;
+    box-shadow: 0 0 10px #e5ae4c70;
+}
+
+@keyframes recordingPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* Recording controls */
+
+.recording-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.recording-controls button {
+    flex: 1;
+    min-width: 120px;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#recordStart {
+    background: #6555e8;
+    border: none;
+}
+
+#recordStart:hover:not(:disabled) {
+    background: #7869ff;
+}
+
+#recordPause {
+    background: #30374a;
+}
+
+#recordResume {
+    background: #287c63;
+    border: none;
+}
+
+#recordResume:hover:not(:disabled) {
+    background: #339875;
+}
+
+#recordStop {
+    background: #a83f50;
+    border: none;
+}
+
+#recordStop:hover:not(:disabled) {
+    background: #c64d60;
+}
+
+/* Saved recording information */
+
+.recording-file-box {
+    background: #0e121c;
+    border: 1px solid #252c3d;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.recording-file-box h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+#recordingFile {
+    color: #929bb0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Right-side switchable panels */
+
+.right-panel {
+    min-height: 100%;
+}
+
+.panel-content[hidden] {
+    display: none !important;
+}
+
+/* Lyrics Library */
+
+#lyricsPanel {
+    min-width: 0;
+}
+
+#lyricsPanel h2 {
+    font-size: 18px;
+    color: #ffffff;
+    letter-spacing: 2px;
+}
+
+#lyricsPanel p {
+    color: #929bb0;
+    line-height: 1.6;
+}
+
+/* Search bar */
+
+.lyrics-search {
+    display: flex;
+    gap: 8px;
+    margin: 22px 0;
+}
+
+#lyricsSearchInput {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 15px;
+    background: #0e121c;
+    color: white;
+    border: 1px solid #30374a;
+    border-radius: 8px;
+    outline: none;
+    font-size: 13px;
+}
+
+#lyricsSearchInput:focus {
+    border-color: #6555e8;
+    box-shadow: 0 0 0 2px #6555e830;
+}
+
+#lyricsSearchButton {
+    background: #6555e8;
+    border: none;
+    white-space: nowrap;
+}
+
+#lyricsSearchButton:hover:not(:disabled) {
+    background: #7869ff;
+}
+
+/* Search results */
+
+#lyricsMessage {
+    font-size: 12px;
+    margin: 18px 0;
+}
+
+#lyricsResults {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.lyrics-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    width: 100%;
+    padding: 15px;
+    text-align: left;
+    background: #0e121c;
+    border: 1px solid #252c3d;
+}
+
+.lyrics-result:hover {
+    background: #20263a;
+    border-color: #6555e8;
+}
+
+.lyrics-result strong {
+    font-size: 14px;
+    color: #ffffff;
+}
+
+.lyrics-result span {
+    font-size: 12px;
+    color: #929bb0;
+}
+
+/* Lyrics display */
+
+#lyricsDisplayView {
+    min-width: 0;
+}
+
+#lyricsBackButton {
+    margin-bottom: 25px;
+    padding: 9px 14px;
+    background: #1b2030;
+    color: #b6aedf;
+    border-color: #30374a;
+    font-size: 12px;
+}
+
+#lyricsBackButton:hover {
+    background: #343e59;
+    color: white;
+}
+
+#lyricsSongTitle {
+    font-size: 23px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: #ffffff;
+    margin: 0 0 8px;
+}
+
+#lyricsSongArtist {
+    font-size: 13px;
+    color: #929bb0;
+    margin: 0 0 25px;
+}
+
+/* Actual lyrics text */
+
+#lyricsText {
+    max-height: 580px;
+    overflow-y: auto;
+    padding: 25px 22px;
+    background: #0e121c;
+    border: 1px solid #252c3d;
+    border-radius: 12px;
+
+    color: #e2e4ed;
+    font-size: 15px;
+    line-height: 1.9;
+    font-weight: 400;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+
+    scrollbar-width: thin;
+    scrollbar-color: #6555e8 #0e121c;
+}
+
+/* Custom scrollbar */
+
+#lyricsText::-webkit-scrollbar,
+#lyricsResults::-webkit-scrollbar {
+    width: 6px;
+}
+
+#lyricsText::-webkit-scrollbar-track,
+#lyricsResults::-webkit-scrollbar-track {
+    background: #0e121c;
+}
+
+#lyricsText::-webkit-scrollbar-thumb,
+#lyricsResults::-webkit-scrollbar-thumb {
+    background: #454b60;
+    border-radius: 10px;
+}
+
+#lyricsText::-webkit-scrollbar-thumb:hover,
+#lyricsResults::-webkit-scrollbar-thumb:hover {
+    background: #6555e8;
+}
+
+/* Smaller screens */
+
+@media (max-width: 850px) {
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    body {
+        padding: 20px;
+    }
+
+    .recording-panel {
+        padding: 0;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .recording-controls {
+        flex-direction: column;
+    }
+
+    .recording-controls button {
+        width: 100%;
+    }
+
+    .lyrics-search {
+        flex-direction: column;
+    }
+
+    #lyricsSearchButton {
+        width: 100%;
+    }
+
+    #lyricsText {
+        padding: 18px;
+        font-size: 14px;
+    }
+
+}
