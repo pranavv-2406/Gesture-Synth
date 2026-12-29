@@ -55,8 +55,8 @@ Some additional assets, including the MediaPipe hand-tracking model and SoundFon
 
 **Developed by Pranav S. Viswanadham**
 
-- Email: [Pranav.SViswanadham@gmail.com]
-- Instagram: [@pranav.s.viswa]
+- Email: Pranav.SViswanadham@gmail.com
+- Instagram: @pranav.s.viswa
 
 ---
 
