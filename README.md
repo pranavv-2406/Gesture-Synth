@@ -19,7 +19,8 @@ A webcam-based musical instrument that lets you create music using hand gestures
 - **Wrist-Tilt Controls:** Change musical modes through wrist orientation.
 - **Built-In Metronome:** Adjustable tempo from 40 to 240 BPM.
 - **Lyrics Integration:** Search for songs and display synchronized lyrics through LRCLIB.
-- **Recording Studio:** Record your musical sessions and pause, resume, or save recordings.
+- **Video & Audio Recording:** Record webcam footage alongside generated music, with synchronized playback and MP4 export.
+- **Recording Controls:** Pause, resume, and stop recordings directly within the application.
 - **Interactive Interface:** A desktop interface with dedicated Instrument, Lyrics, and Recording sections.
 
 ---
@@ -32,7 +33,7 @@ The easiest way to use Gesture Synth is through the precompiled Windows installe
 
 **[Download Gesture Synth](https://github.com/pranavv-2406/Gesture-Synth/releases/latest)**
 
-1. Download `GestureSynth-Setup.exe` from the latest release.
+1. Download the latest Windows installer from the GitHub Releases page.
 2. Run the installer.
 3. Follow the installation instructions.
 4. Launch Gesture Synth.
@@ -102,13 +103,30 @@ python main.py
 ## 🎼 Application Sections
 
 ### Instrument
+
 Access the musical instrument interface, hand tracking, instrument selection, musical scales, and metronome.
 
 ### Lyrics
+
 Search for songs and display available lyrics using the integrated LRCLIB service.
 
 ### Recording
-Capture your musical sessions and manage recordings with pause, resume, and stop/save controls.
+
+Capture musical performances using synchronized webcam video and generated audio.
+
+The recording system supports:
+
+- Live webcam footage recording.
+- Simultaneous recording of generated music.
+- Synchronized video and audio playback.
+- Pause and resume functionality.
+- MP4 video export.
+
+Recordings are automatically saved to:
+
+```text
+Videos\Gesture Synth\Recordings
+```
 
 ---
 
@@ -121,6 +139,7 @@ Gesture-Synth/
 ├── audio.py
 ├── hands.py
 ├── music.py
+├── recorder.py
 │
 ├── index.html
 ├── style.css
@@ -155,6 +174,7 @@ Gesture-Synth/
 | JavaScript | Interactive interface functionality |
 | HTML & CSS | User interface |
 | LRCLIB API | Lyrics search and retrieval |
+| imageio-ffmpeg | FFmpeg integration for video and audio processing |
 | PyInstaller | Application packaging |
 | Inno Setup | Windows installer creation |
 
