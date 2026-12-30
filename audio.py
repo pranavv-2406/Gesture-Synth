@@ -1,7 +1,6 @@
 import os
 import sys
 import threading
-import wave
 from pathlib import Path
 
 import numpy as np
@@ -159,11 +158,15 @@ class AudioEngine:
         self.metronome_position = 0
         self.click_duration = 0.08
 
-        # Recording
-        self.recordings_dir = PROJECT_DIR / "recordings"
+        # --------------------------------------------------
+        # VIDEO + AUDIO RECORDING
+        # --------------------------------------------------
+
+        # The recorder is attached by main.py.
+        self.recorder = None
+
         self.recording_active = False
         self.recording_paused = False
-        self.recording_chunks = []
 
         # Load SoundFont.
         if not DLL_DIR.exists():
@@ -200,6 +203,26 @@ class AudioEngine:
 
         print("FluidSynth initialized successfully.")
         print("GeneralUser GS SoundFont loaded.")
+
+    # --------------------------------------------------
+    # RECORDER CONNECTION
+    # --------------------------------------------------
+
+    def set_recorder(self, recorder):
+
+        with self.lock:
+
+            if self.recording_active:
+                raise RuntimeError(
+                    "Cannot change recorder during an active recording."
+                )
+
+            self.recorder = recorder
+
+        if recorder is None:
+            print("Video/audio recorder disconnected.")
+        else:
+            print("Video/audio recorder connected to AudioEngine.")
 
     # --------------------------------------------------
     # VOLUME
@@ -395,19 +418,41 @@ class AudioEngine:
                 1.0
             )
 
-            # Record the exact audio sent to the speakers.
-            # Only copy buffers while actively recording.
+            audio_wave = audio_wave.astype(
+                np.float32
+            )
+
+            # --------------------------------------------------
+            # SEND AUDIO TO RECORDER
+            # --------------------------------------------------
+
+            # Record the same processed audio that is sent
+            # to the output device.
+            #
+            # add_audio_samples() should enqueue the samples
+            # quickly rather than perform disk I/O here.
+
             if (
                 self.recording_active
                 and not self.recording_paused
+                and self.recorder is not None
             ):
-                self.recording_chunks.append(
-                    audio_wave.copy()
-                )
 
-            outdata[:, 0] = audio_wave.astype(
-                np.float32
-            )
+                try:
+
+                    self.recorder.add_audio_samples(
+                        audio_wave.copy()
+                    )
+
+                except Exception as error:
+
+                    print(
+                        "Audio recording callback error:",
+                        error
+                    )
+
+            # Send audio to speakers.
+            outdata[:, 0] = audio_wave
 
     # --------------------------------------------------
     # STREAM MANAGEMENT
@@ -429,7 +474,7 @@ class AudioEngine:
         self.stream.start()
 
     # --------------------------------------------------
-    # AUDIO RECORDING
+    # VIDEO + AUDIO RECORDING CONTROLS
     # --------------------------------------------------
 
     def start_recording(self):
@@ -441,17 +486,23 @@ class AudioEngine:
                     "A recording is already in progress."
                 )
 
-        # Start audio output so recording captures
-        # timing even before the first chord is played.
+            if self.recorder is None:
+                raise RuntimeError(
+                    "Video/audio recorder has not been connected."
+                )
+
+        # Make sure the audio callback is running.
         self.start_stream()
+
+        # Start the combined recorder.
+        self.recorder.start()
 
         with self.lock:
 
-            self.recording_chunks = []
             self.recording_active = True
             self.recording_paused = False
 
-        print("Recording started.")
+        print("Video and audio recording started.")
 
         return "Recording started."
 
@@ -467,9 +518,25 @@ class AudioEngine:
             if self.recording_paused:
                 return "Recording is already paused."
 
+            if self.recorder is None:
+                raise RuntimeError(
+                    "Recorder is unavailable."
+                )
+
             self.recording_paused = True
 
-        print("Recording paused.")
+        try:
+
+            self.recorder.pause()
+
+        except Exception:
+
+            with self.lock:
+                self.recording_paused = False
+
+            raise
+
+        print("Video and audio recording paused.")
 
         return "Recording paused."
 
@@ -483,18 +550,26 @@ class AudioEngine:
                 )
 
             if not self.recording_paused:
-                return "Recording is already running."
+                raise RuntimeError(
+                    "Recording is not paused."
+                )
 
+            if self.recorder is None:
+                raise RuntimeError(
+                    "Recorder is unavailable."
+                )
+
+        self.recorder.resume()
+
+        with self.lock:
             self.recording_paused = False
 
-        print("Recording resumed.")
+        print("Video and audio recording resumed.")
 
         return "Recording resumed."
 
     def stop_recording(self):
 
-        # Stop collecting buffers and safely copy
-        # the recorded audio out of the callback thread.
         with self.lock:
 
             if not self.recording_active:
@@ -505,55 +580,15 @@ class AudioEngine:
             self.recording_active = False
             self.recording_paused = False
 
-            chunks = self.recording_chunks
-            self.recording_chunks = []
+            recorder = self.recorder
 
-        if not chunks:
+        if recorder is None:
             raise RuntimeError(
-                "The recording contains no audio."
+                "Recorder is unavailable."
             )
 
-        # Combine recorded audio.
-        recorded_audio = np.concatenate(chunks)
-
-        # Convert float audio into 16-bit PCM.
-        pcm_audio = (
-            np.clip(recorded_audio, -1.0, 1.0)
-            * 32767
-        ).astype(np.int16)
-
-        # Create recordings folder if needed.
-        self.recordings_dir.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        # Find the next available recording number.
-        recording_number = 1
-
-        while True:
-
-            filename = (
-                f"Recording_{recording_number:03d}.wav"
-            )
-
-            filepath = self.recordings_dir / filename
-
-            if not filepath.exists():
-                break
-
-            recording_number += 1
-
-        # Save WAV file.
-        with wave.open(str(filepath), "wb") as wav_file:
-
-            wav_file.setnchannels(1)
-            wav_file.setsampwidth(2)
-            wav_file.setframerate(self.sample_rate)
-
-            wav_file.writeframes(
-                pcm_audio.tobytes()
-            )
+        # Finalize and combine webcam video and audio.
+        filepath = recorder.stop()
 
         print(f"Recording saved: {filepath}")
 
@@ -626,10 +661,15 @@ class AudioEngine:
         if self.recording_active:
 
             try:
+
                 self.stop_recording()
 
             except Exception as error:
-                print("Recording save error:", error)
+
+                print(
+                    "Recording save error:",
+                    error
+                )
 
         self.stop()
 

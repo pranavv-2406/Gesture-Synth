@@ -23,6 +23,7 @@ from PySide6.QtWebChannel import QWebChannel
 
 from hands import HandTracker
 from audio import AudioEngine
+from recorder import AVRecorder
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -117,7 +118,27 @@ class Bridge(QObject):
         super().__init__()
 
         self.tracker = None
+
+        # --------------------------------------------------
+        # AUDIO ENGINE
+        # --------------------------------------------------
+
         self.audio = AudioEngine()
+
+        # --------------------------------------------------
+        # SHARED VIDEO + AUDIO RECORDER
+        # --------------------------------------------------
+
+        self.recorder = AVRecorder()
+
+        # Connect the shared recorder to the audio engine.
+        self.audio.set_recorder(self.recorder)
+
+        print("AVRecorder initialized.")
+
+        # --------------------------------------------------
+        # LYRICS WORKERS
+        # --------------------------------------------------
 
         self.lyrics_pool = QThreadPool(self)
         self.lyrics_pool.setMaxThreadCount(2)
@@ -143,6 +164,7 @@ class Bridge(QObject):
                 "http",
                 "mailto"
             ):
+
                 print("Blocked unsupported URL:", url)
                 return
 
@@ -170,6 +192,9 @@ class Bridge(QObject):
 
         self.tracker = HandTracker()
 
+        # Connect the shared recorder to the webcam tracker.
+        self.tracker.set_recorder(self.recorder)
+
         self.tracker.frame_ready.connect(
             self.camera_frame.emit
         )
@@ -184,14 +209,20 @@ class Bridge(QObject):
 
         self.tracker.start()
 
+        print("Camera tracker started.")
+
     @Slot()
     def stop_camera(self):
 
         if self.tracker and self.tracker.isRunning():
+
             self.tracker.stop()
 
         self.tracker = None
+
         self.stop_chord()
+
+        print("Camera tracker stopped.")
 
     # --------------------------------------------------
     # CHORD PLAYBACK
@@ -290,6 +321,17 @@ class Bridge(QObject):
     def start_recording(self):
 
         try:
+
+            # A webcam session must be running so the
+            # recorder can receive video frames.
+            if (
+                self.tracker is None
+                or not self.tracker.isRunning()
+            ):
+
+                raise RuntimeError(
+                    "Please start the camera before recording."
+                )
 
             message = self.audio.start_recording()
 
@@ -441,10 +483,23 @@ class GestureSynth(QMainWindow):
             )
         )
 
+    # --------------------------------------------------
+    # APPLICATION SHUTDOWN
+    # --------------------------------------------------
+
     def closeEvent(self, event):
 
+        print("Shutting down Gesture Synth...")
+
+        # Stop webcam first so no more frames are queued.
         self.bridge.stop_camera()
+
+        # Close audio engine.
+        # If a recording is active, AudioEngine.close()
+        # attempts to finalize it.
         self.bridge.audio.close()
+
+        print("Gesture Synth shutdown complete.")
 
         event.accept()
 
